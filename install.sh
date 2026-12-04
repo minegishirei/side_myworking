@@ -6,13 +6,17 @@ SCRIPT_PATH="${BASH_SOURCE[0]:-}"
 if [[ -z "$SCRIPT_PATH" || ! -f "$SCRIPT_PATH" ]]; then
   REPO_PATH="$HOME/side_myworking"
 
-  if [[ -f "$REPO_PATH/install.sh" && -f "$REPO_PATH/dotfiles/Brewfile" ]]; then
-    exec /bin/bash "$REPO_PATH/install.sh" "$@"
-  fi
-
   if ! command -v git >/dev/null 2>&1; then
     printf 'Git is required to download side_myworking; install Git and try again.\n' >&2
     exit 1
+  fi
+
+  if [[ -f "$REPO_PATH/install.sh" && -f "$REPO_PATH/dotfiles/Brewfile" && -e "$REPO_PATH/.git" ]] &&
+    remote_revision="$(git ls-remote https://github.com/minegishirei/side_myworking.git refs/heads/main | awk 'NR == 1 { print $1 }')"; then
+    local_revision="$(git -C "$REPO_PATH" rev-parse HEAD 2>/dev/null || true)"
+    if [[ -n "$remote_revision" && "$local_revision" == "$remote_revision" ]]; then
+      exec /bin/bash "$REPO_PATH/install.sh" "$@"
+    fi
   fi
 
   STAGING_DIR="$(mktemp -d "$HOME/.side_myworking-install.XXXXXX")"
