@@ -18,7 +18,7 @@ cd ~/side_myworking
 ./install.sh
 ```
 
-curl のワンコマンド方式は、リポジトリがまだなければ `~/side_myworking` にcloneして、ローカルのインストーラーを実行します。そのディレクトリに別のファイルがある場合は上書きせず停止します。インストーラーは Homebrew がなければ公式インストーラーを使って導入し、[dotfiles/Brewfile](dotfiles/Brewfile) のツールをインストールします。既存の `.bashrc` / `.zshrc` / `.bash_profile` には必要な読み込み行だけを追加し、VS Code の設定は既存ファイルを日時付きバックアップに移してからリンクします。新しいターミナルを開くとシェル設定が反映されます。
+curl のワンコマンド方式は、`~/side_myworking` がなければcloneし、既存のチェックアウトが古い・不完全なら日時付きバックアップに退避してから新しいものをcloneします。ローカルの変更もバックアップ内に残ります。新しいcloneが完了するまでは既存ディレクトリに触れず、失敗時は既存データを保持します。インストーラーは Homebrew がなければ公式インストーラーを使って導入し、[dotfiles/Brewfile](dotfiles/Brewfile) のツールをインストールします。既存の `.bashrc` / `.zshrc` / `.bash_profile` には必要な読み込み行だけを追加し、VS Code の設定は既存ファイルを日時付きバックアップに移してからリンクします。新しいターミナルを開くとシェル設定が反映されます。
 
 VS Code の `code` コマンドが使える場合は、設定と [dotfiles/extensions.txt](dotfiles/extensions.txt) の拡張機能も反映します。VS Code を使わない場合、設定・拡張機能の処理はスキップされます。
 

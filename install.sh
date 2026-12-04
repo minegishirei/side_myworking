@@ -10,17 +10,42 @@ if [[ -z "$SCRIPT_PATH" || ! -f "$SCRIPT_PATH" ]]; then
     exec /bin/bash "$REPO_PATH/install.sh" "$@"
   fi
 
-  if [[ -e "$REPO_PATH" ]]; then
-    printf '%s exists but is not a usable side_myworking checkout; it was left unchanged.\n' "$REPO_PATH" >&2
-    exit 1
-  fi
-
   if ! command -v git >/dev/null 2>&1; then
     printf 'Git is required to download side_myworking; install Git and try again.\n' >&2
     exit 1
   fi
 
-  git clone https://github.com/minegishirei/side_myworking.git "$REPO_PATH"
+  STAGING_DIR="$(mktemp -d "$HOME/.side_myworking-install.XXXXXX")"
+  if ! git clone https://github.com/minegishirei/side_myworking.git "$STAGING_DIR/checkout"; then
+    printf 'Could not clone side_myworking. The existing directory was not changed; temporary files are at %s.\n' "$STAGING_DIR" >&2
+    exit 1
+  fi
+
+  if [[ ! -f "$STAGING_DIR/checkout/install.sh" || ! -f "$STAGING_DIR/checkout/dotfiles/Brewfile" ]]; then
+    printf 'The downloaded checkout is incomplete. The existing directory was not changed; files are at %s.\n' "$STAGING_DIR" >&2
+    exit 1
+  fi
+
+  if [[ -e "$REPO_PATH" || -L "$REPO_PATH" ]]; then
+    BACKUP_PATH="$REPO_PATH.backup.$(date '+%Y%m%d-%H%M%S').$$"
+    if [[ -e "$BACKUP_PATH" || -L "$BACKUP_PATH" ]]; then
+      printf 'Backup path already exists: %s. The existing directory was not changed.\n' "$BACKUP_PATH" >&2
+      exit 1
+    fi
+    mv "$REPO_PATH" "$BACKUP_PATH"
+    printf 'Preserved the previous checkout at %s.\n' "$BACKUP_PATH"
+  fi
+
+  if ! mv "$STAGING_DIR/checkout" "$REPO_PATH"; then
+    if [[ -n "${BACKUP_PATH:-}" && ( -e "$BACKUP_PATH" || -L "$BACKUP_PATH" ) ]]; then
+      mv "$BACKUP_PATH" "$REPO_PATH"
+      printf 'Could not install the new checkout; restored the previous directory.\n' >&2
+    fi
+    printf 'Could not move the new checkout into place. Temporary files are at %s.\n' "$STAGING_DIR" >&2
+    exit 1
+  fi
+  rmdir "$STAGING_DIR"
+
   exec /bin/bash "$REPO_PATH/install.sh" "$@"
 fi
 
