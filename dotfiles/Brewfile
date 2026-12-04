@@ -10,10 +10,12 @@ brew "ripgrep"
 brew "shellcheck"
 brew "shfmt"
 brew "starship"
-brew "terraform"
 brew "tmux"
 brew "tree"
 brew "yq"
 brew "zoxide"
+
+tap "hashicorp/tap"
+brew "hashicorp/tap/terraform"
 
 cask "visual-studio-code"

@@ -75,7 +75,12 @@ if ! command -v brew >/dev/null 2>&1; then
   exit 1
 fi
 
-brew bundle --file="$DOTFILES_DIR/dotfiles/Brewfile"
+bundle_status=0
+if brew bundle --file="$DOTFILES_DIR/dotfiles/Brewfile"; then
+  :
+else
+  bundle_status=$?
+fi
 
 add_shell_config() {
   local rc_file="$1"
@@ -149,6 +154,12 @@ if command -v code >/dev/null 2>&1; then
   done < "$DOTFILES_DIR/dotfiles/extensions.txt"
 else
   printf 'The VS Code CLI (code) was not found; skipping VS Code setup.\n'
+fi
+
+if (( bundle_status != 0 )); then
+  printf '\nShell and VS Code setup is complete, but Homebrew reported failed dependencies above.\n' >&2
+  printf 'Resolve those errors and rerun this installer to finish package installation.\n' >&2
+  exit "$bundle_status"
 fi
 
 printf '\nInstallation complete. Open a new terminal to load the shell configuration.\n'
