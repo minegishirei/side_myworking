@@ -20,7 +20,7 @@ cd ~/side_myworking
 
 curl のワンコマンド方式は、`~/side_myworking` がなければcloneし、既存のチェックアウトが古い・不完全なら日時付きバックアップに退避してから新しいものをcloneします。ローカルの変更もバックアップ内に残ります。新しいcloneが完了するまでは既存ディレクトリに触れず、失敗時は既存データを保持します。インストーラーは Homebrew がなければ公式インストーラーを使って導入し、[dotfiles/Brewfile](dotfiles/Brewfile) のツールをインストールします。既存の `.bashrc` / `.zshrc` / `.bash_profile` には必要な読み込み行だけを追加し、VS Code の設定は既存ファイルを日時付きバックアップに移してからリンクします。新しいターミナルを開くとシェル設定が反映されます。
 
-Terraform は HashiCorp の公式 tap から導入します。Homebrew がtapの信頼を求めた場合は、内容を確認してから `brew trust --formula hashicorp/tap/terraform` を実行し、インストーラーを再実行してください。Homebrew の依存関係が失敗してもシェルとVS Codeの設定は続行され、最後に失敗を明示して終了します。
+Homebrew の tap・formula・cask は一件ずつインストールし、失敗しても次の項目に進みます。Terraform は HashiCorp の公式 tap から導入します。Homebrew がtapの信頼を求めた場合は、内容を確認してから `brew trust --formula hashicorp/tap/terraform` を実行し、インストーラーを再実行してください。項目ごとの結果を表示し、失敗があれば最後にまとめて通知します。パッケージに失敗してもシェルとVS Codeの設定・拡張機能は続けて処理します。
 
 VS Code の `code` コマンドが使える場合は、設定と [dotfiles/extensions.txt](dotfiles/extensions.txt) の拡張機能も反映します。VS Code を使わない場合、設定・拡張機能の処理はスキップされます。
 

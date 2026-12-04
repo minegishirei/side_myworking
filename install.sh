@@ -56,30 +56,82 @@ if [[ "$(uname -s)" != "Darwin" ]]; then
   exit 1
 fi
 
+FAILED_STEPS=()
+
+record_failure() {
+  FAILED_STEPS[${#FAILED_STEPS[@]}]="$1"
+  printf 'Failed: %s\n' "$1" >&2
+}
+
+run_step() {
+  local description="$1"
+  local status
+  shift
+
+  printf '\n==> %s\n' "$description"
+  if "$@"; then
+    printf 'Done: %s\n' "$description"
+  else
+    status=$?
+    record_failure "$description (exit $status)"
+  fi
+}
+
+install_homebrew() {
+  local installer_script
+
+  if ! installer_script="$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"; then
+    printf 'Could not download the Homebrew installer.\n' >&2
+    return 1
+  fi
+
+  /bin/bash -c "$installer_script"
+}
+
 if ! command -v brew >/dev/null 2>&1; then
   printf 'Homebrew is not installed. Installing it now...\n'
-  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+  run_step "Install Homebrew" install_homebrew
 fi
 
 if ! command -v brew >/dev/null 2>&1; then
   for brew_path in /opt/homebrew/bin/brew /usr/local/bin/brew; do
     if [[ -x "$brew_path" ]]; then
-      eval "$("$brew_path" shellenv)"
-      break
+      if eval "$("$brew_path" shellenv)"; then
+        break
+      else
+        status=$?
+        record_failure "Configure Homebrew environment (exit $status)"
+      fi
     fi
   done
 fi
 
-if ! command -v brew >/dev/null 2>&1; then
-  printf 'Homebrew is not available on PATH; stopping without installing packages.\n' >&2
-  exit 1
-fi
+if command -v brew >/dev/null 2>&1; then
+  while IFS= read -r entry || [[ -n "$entry" ]]; do
+    [[ -z "$entry" || "$entry" == \#* ]] && continue
 
-bundle_status=0
-if brew bundle --file="$DOTFILES_DIR/dotfiles/Brewfile"; then
-  :
+    if [[ "$entry" =~ ^(tap|brew|cask)[[:space:]]\"([^\"]+)\"$ ]]; then
+      kind="${BASH_REMATCH[1]}"
+      package="${BASH_REMATCH[2]}"
+    else
+      record_failure "Unrecognized Brewfile entry: $entry"
+      continue
+    fi
+
+    case "$kind" in
+      tap)
+        run_step "Homebrew tap $package" brew tap "$package"
+        ;;
+      brew)
+        run_step "Homebrew formula $package" brew install "$package"
+        ;;
+      cask)
+        run_step "Homebrew cask $package" brew install --cask "$package"
+        ;;
+    esac
+  done < "$DOTFILES_DIR/dotfiles/Brewfile"
 else
-  bundle_status=$?
+  record_failure "Homebrew is unavailable; package installations were skipped"
 fi
 
 add_shell_config() {
@@ -107,12 +159,12 @@ add_shell_config() {
   printf 'Added the side_myworking configuration to %s.\n' "$rc_file"
 }
 
-add_shell_config "$HOME/.bashrc" ".bashrc"
-add_shell_config "$HOME/.zshrc" ".zshrc"
+run_step "Configure Bash shell" add_shell_config "$HOME/.bashrc" ".bashrc"
+run_step "Configure zsh shell" add_shell_config "$HOME/.zshrc" ".zshrc"
 
 if [[ ! -f "$HOME/.bash_profile" ]] ||
   ! grep -Eq '(^|[[:space:]])(source|\.)[[:space:]].*\.bashrc' "$HOME/.bash_profile"; then
-  add_shell_config "$HOME/.bash_profile" ".bashrc"
+  run_step "Configure Bash login shell" add_shell_config "$HOME/.bash_profile" ".bashrc"
 fi
 
 link_vscode_file() {
@@ -145,21 +197,27 @@ link_vscode_file() {
 
 if command -v code >/dev/null 2>&1; then
   vscode_user_dir="$HOME/Library/Application Support/Code/User"
-  link_vscode_file "$DOTFILES_DIR/dotfiles/settings.json" "$vscode_user_dir/settings.json"
-  link_vscode_file "$DOTFILES_DIR/dotfiles/keybindings.json" "$vscode_user_dir/keybindings.json"
+  run_step "Link VS Code settings" link_vscode_file "$DOTFILES_DIR/dotfiles/settings.json" "$vscode_user_dir/settings.json"
+  run_step "Link VS Code keybindings" link_vscode_file "$DOTFILES_DIR/dotfiles/keybindings.json" "$vscode_user_dir/keybindings.json"
 
-  while IFS= read -r extension || [[ -n "$extension" ]]; do
-    [[ -z "$extension" || "$extension" == \#* ]] && continue
-    code --install-extension "$extension"
-  done < "$DOTFILES_DIR/dotfiles/extensions.txt"
+  if [[ -f "$DOTFILES_DIR/dotfiles/extensions.txt" ]]; then
+    while IFS= read -r extension || [[ -n "$extension" ]]; do
+      [[ -z "$extension" || "$extension" == \#* ]] && continue
+      run_step "VS Code extension $extension" code --install-extension "$extension"
+    done < "$DOTFILES_DIR/dotfiles/extensions.txt"
+  else
+    record_failure "VS Code extension list is missing"
+  fi
 else
   printf 'The VS Code CLI (code) was not found; skipping VS Code setup.\n'
 fi
 
-if (( bundle_status != 0 )); then
-  printf '\nShell and VS Code setup is complete, but Homebrew reported failed dependencies above.\n' >&2
-  printf 'Resolve those errors and rerun this installer to finish package installation.\n' >&2
-  exit "$bundle_status"
+if (( ${#FAILED_STEPS[@]} > 0 )); then
+  printf '\nInstallation finished with %d failed step(s):\n' "${#FAILED_STEPS[@]}" >&2
+  for failure in "${FAILED_STEPS[@]}"; do
+    printf '  - %s\n' "$failure" >&2
+  done
+  exit 1
 fi
 
 printf '\nInstallation complete. Open a new terminal to load the shell configuration.\n'
