@@ -1,19 +1,34 @@
+# side_myworking
 
-## how to install
+macOS / Windows 用の個人設定です。シェル設定、VS Code の設定・拡張機能、開発用 CLI ツールをまとめています。
 
-```sh
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/minegishirei/side_myworking/refs/heads/main/install.sh)"
-```
-
-## to windows
-
-```ps1
-cp ${HOME}\side_myworking\dotfiles\settings.json ${HOME}\myworking\.vscode\settings.json
-```
+## macOS
 
 ```sh
-pwsh -NoProfile -ExecutionPolicy Bypass -Command `
-  "iex (Invoke-RestMethod https://raw.githubusercontent.com/minegishirei/side_myworking/refs/heads/main/win_install.ps1)"
+git clone https://github.com/minegishirei/side_myworking.git ~/side_myworking
+cd ~/side_myworking
+./install.sh
 ```
 
+インストーラーは Homebrew がなければ公式インストーラーを使って導入し、[dotfiles/Brewfile](dotfiles/Brewfile) のツールをインストールします。既存の `.bashrc` / `.zshrc` / `.bash_profile` には必要な読み込み行だけを追加し、VS Code の設定は既存ファイルを日時付きバックアップに移してからリンクします。リポジトリや既存設定を削除することはありません。新しいターミナルを開くとシェル設定が反映されます。
 
+VS Code の `code` コマンドが使える場合は、設定と [dotfiles/extensions.txt](dotfiles/extensions.txt) の拡張機能も反映します。VS Code を使わない場合、設定・拡張機能の処理はスキップされます。
+
+## Windows
+
+PowerShell から次を実行します。VS Code 設定は上書き前にバックアップされます。Windows では設定をコピーするため、その後リポジトリ側の変更を反映するには再実行してください。
+
+```powershell
+pwsh -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/minegishirei/side_myworking/refs/heads/main/win_install.ps1 | iex"
+```
+
+Git が必要です。既存の `~/side_myworking` は削除・更新しません。VS Code の CLI (`code`) が見つからない場合は、リポジトリの取得だけを行います。
+
+## 設定の内容
+
+- `.bashrc` / `.zshrc`: 共通設定を読み込み、vi モード、Starship、zoxide、使える場合の eza などを有効化
+- `settings.json` / `keybindings.json`: Vim 操作を中心にした VS Code 設定と安全寄りの編集・保存設定
+- `Brewfile`: AWS CLI、Git、Terraform、検索・整形ツールなどの開発用 CLI
+- `extensions.txt`: VS Code 拡張機能一覧
+
+自動コミットや Terraform の自動実行は設定していません。コマンドは実行内容を確認してから手動で行ってください。

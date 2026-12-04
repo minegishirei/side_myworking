@@ -1,0 +1,44 @@
+if [[ -n "${BASH_VERSION:-}" ]]; then
+  set -o vi
+elif [[ -n "${ZSH_VERSION:-}" ]]; then
+  bindkey -v
+fi
+
+if [[ -x /opt/homebrew/bin/brew ]]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+elif [[ -x /usr/local/bin/brew ]]; then
+  eval "$(/usr/local/bin/brew shellenv)"
+elif [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
+  eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+fi
+
+if command -v zoxide >/dev/null 2>&1; then
+  if [[ -n "${BASH_VERSION:-}" ]]; then
+    eval "$(zoxide init bash)"
+  elif [[ -n "${ZSH_VERSION:-}" ]]; then
+    eval "$(zoxide init zsh)"
+  fi
+fi
+
+if command -v eza >/dev/null 2>&1; then
+  alias ls='eza --group-directories-first'
+  alias ll='eza -lah --group-directories-first'
+  alias lt='eza --tree --level=2'
+fi
+
+if command -v bat >/dev/null 2>&1; then
+  alias ccat='bat --paging=never'
+fi
+
+alias gs='git status --short --branch'
+alias gd='git diff'
+alias gl='git log --oneline --decorate -12'
+
+if [[ -n "${BASH_VERSION:-}" ]] && command -v starship >/dev/null 2>&1; then
+  eval "$(starship init bash)"
+elif [[ -n "${ZSH_VERSION:-}" ]] && command -v starship >/dev/null 2>&1; then
+  eval "$(starship init zsh)"
+fi
+
+export AWS_PAGER=""
+export EDITOR="${EDITOR:-vi}"

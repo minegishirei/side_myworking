@@ -1,166 +1,68 @@
 #!/usr/bin/env pwsh
-cp ${HOME}\side_myworking\dotfiles\settings.json $env:APPDATA\Code\User\settings.json
-cp ${HOME}\side_myworking\dotfiles\keybindings.json $env:APPDATA\Code\User\keybindings.json
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-############################
-# Git Repository
-############################
-
 $RepoName = "side_myworking"
-$RepoUrl  = "https://github.com/minegishirei/side_myworking.git"
+$RepoUrl = "https://github.com/minegishirei/side_myworking.git"
 $RepoPath = Join-Path $HOME $RepoName
 
-# 既存ディレクトリ削除
-if (Test-Path $RepoPath) {
-    Write-Host "既存の $RepoName を削除します"
-    Remove-Item -Recurse -Force $RepoPath
-}
-
-# clone
-git clone $RepoUrl $RepoPath
-
-############################
-# .bashrc 設定
-############################
-
-$BashrcFile     = Join-Path $HOME ".bashrc"
-$IncludeFile   = "~/side_myworking/dotfiles/.bashrc"
-$Marker        = "#working_alreadysetup"
-
-if (!(Test-Path $BashrcFile)) {
-    New-Item -ItemType File -Path $BashrcFile | Out-Null
-}
-
-$BashrcContent = Get-Content $BashrcFile -ErrorAction SilentlyContinue
-
-if ($BashrcContent -notcontains $Marker) {
-    Add-Content $BashrcFile $Marker
-    Add-Content $BashrcFile "source $IncludeFile"
-    Write-Host ".bashrc に $IncludeFile を追加しました"
-} else {
-    Write-Host ".bashrc は既に設定済みです"
-}
-
-############################
-# macOS 判定 & VSCode 設定
-############################
-
-if ($IsMacOS) {
-    Write-Host "This is macOS"
-
-    $VSCodeUserDir = "$HOME/Library/Application Support/Code/User"
-
-    $SettingsJson     = Join-Path $VSCodeUserDir "settings.json"
-    $KeybindingsJson  = Join-Path $VSCodeUserDir "keybindings.json"
-
-    Remove-Item -Force $SettingsJson     -ErrorAction SilentlyContinue
-    Remove-Item -Force $KeybindingsJson  -ErrorAction SilentlyContinue
-
-    New-Item -ItemType SymbolicLink `
-        -Path $SettingsJson `
-        -Target "$RepoPath/dotfiles/settings.json" | Out-Null
-
-    New-Item -ItemType SymbolicLink `
-        -Path $KeybindingsJson `
-        -Target "$RepoPath/dotfiles/keybindings.json" | Out-Null
-}
-else {
-    Write-Host "This is not macOS"
-}
-
-############################
-# Homebrew
-############################
-
-function Install-IfMissing {
-    param(
-        [Parameter(Mandatory)]
-        [string]$Name,
-
-        [string[]]$Args
-    )
-
-    if (-not (brew list $Name 2>$null)) {
-        Write-Host "$Name が見つかりません。インストールします"
-        brew install $Name @Args
+if (-not (Test-Path $RepoPath)) {
+    if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+        throw "Git is required to download $RepoName."
     }
-    else {
-        Write-Host "$Name は既にインストールされています"
+
+    git clone $RepoUrl $RepoPath
+    if ($LASTEXITCODE -ne 0) {
+        throw "Could not clone $RepoName."
     }
 }
 
-# brew インストール
-if (-not (Get-Command brew -ErrorAction SilentlyContinue)) {
-    Write-Host "brew が見つかりません。インストールします"
-
-    bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-
-    Add-Content ~/.bashrc ''
-    Add-Content ~/.bashrc 'eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"'
-}
-else {
-    Write-Host "brew は既にインストールされています"
+$DotfilesPath = Join-Path $RepoPath "dotfiles"
+$ExtensionsPath = Join-Path $DotfilesPath "extensions.txt"
+if (-not (Test-Path $ExtensionsPath) -or
+    -not (Test-Path (Join-Path $DotfilesPath "settings.json")) -or
+    -not (Test-Path (Join-Path $DotfilesPath "keybindings.json"))) {
+    throw "$RepoPath exists but is not a usable $RepoName checkout. It was left unchanged."
 }
 
-############################
-# Brew Packages
-############################
-
-Install-IfMissing awscli
-Install-IfMissing sqlmap
-Install-IfMissing gobuster
-Install-IfMissing git
-Install-IfMissing gh
-Install-IfMissing eza
-Install-IfMissing tmux
-Install-IfMissing fzf
-Install-IfMissing ccat
-Install-IfMissing fswatch
-Install-IfMissing starship
-Install-IfMissing driftctl
-Install-IfMissing btop
-Install-IfMissing ctop
-Install-IfMissing yazi
-Install-IfMissing terraform
-Install-IfMissing terraform-tui
-
-brew install --cask maccy
-Install-IfMissing localstack/tap/localstack-cli
-
-############################
-# VSCode
-############################
-
-Install-IfMissing visual-studio-code @("--cask")
-
-$Extensions = @(
-    "4ops.terraform"
-    "bierner.markdown-mermaid"
-    "github.copilot"
-    "github.copilot-chat"
-    "google.geminicodeassist"
-    "hediet.vscode-drawio"
-    "ms-python.debugpy"
-    "ms-python.python"
-    "ms-python.vscode-pylance"
-    "ms-python.vscode-python-envs"
-    "ms-vscode-remote.remote-containers"
-    "ms-vscode.remote-explorer"
-    "ms-vscode.remote-server"
-    "sankooc.pcapviewer"
-    "vscodevim.vim"
-    "vue.volar"
-)
-
-foreach ($ext in $Extensions) {
-    code --install-extension $ext
+$VSCode = Get-Command code -ErrorAction SilentlyContinue
+if (-not $VSCode) {
+    Write-Host "The VS Code CLI (code) was not found. The repository is ready at $RepoPath."
+    return
 }
 
-############################
-# bashrc 再読み込み
-############################
+$VSCodeUserDir = Join-Path $env:APPDATA "Code\User"
+New-Item -ItemType Directory -Force -Path $VSCodeUserDir | Out-Null
+$BackupSuffix = Get-Date -Format "yyyyMMdd-HHmmssfff"
 
-bash -c "source ~/side_myworking/dotfiles/.bashrc"
+foreach ($FileName in @("settings.json", "keybindings.json")) {
+    $Source = Join-Path $DotfilesPath $FileName
+    $Target = Join-Path $VSCodeUserDir $FileName
+
+    if (Test-Path $Target) {
+        $Existing = Get-Item $Target -Force
+        if ($Existing.LinkType) {
+            throw "$Target is a symbolic link. It was left unchanged; handle it manually before installing."
+        }
+
+        $Backup = "$Target.backup.$BackupSuffix"
+        Move-Item -LiteralPath $Target -Destination $Backup
+        Write-Host "Preserved the previous file at $Backup."
+    }
+
+    Copy-Item -LiteralPath $Source -Destination $Target
+    Write-Host "Installed $FileName."
+}
+
+Get-Content $ExtensionsPath | ForEach-Object {
+    $Extension = $_.Trim()
+    if ($Extension -and -not $Extension.StartsWith("#")) {
+        & $VSCode.Source --install-extension $Extension
+        if ($LASTEXITCODE -ne 0) {
+            throw "Could not install VS Code extension $Extension."
+        }
+    }
+}
+
+Write-Host "Installation complete. Previous VS Code settings are preserved as timestamped backups."
