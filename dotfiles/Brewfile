@@ -16,6 +16,4 @@ brew "yq"
 brew "zoxide"
 
 tap "hashicorp/tap"
-brew "hashicorp/tap/terraform"
 
-cask "visual-studio-code"
