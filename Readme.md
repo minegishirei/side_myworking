@@ -4,13 +4,21 @@ macOS / Windows 用の個人設定です。シェル設定、VS Code の設定�
 
 ## macOS
 
+One-command install (downloads the repository to `~/side_myworking` if needed):
+
+```sh
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/minegishirei/side_myworking/refs/heads/main/install.sh)"
+```
+
+Or clone it yourself and run the installer:
+
 ```sh
 git clone https://github.com/minegishirei/side_myworking.git ~/side_myworking
 cd ~/side_myworking
 ./install.sh
 ```
 
-インストーラーは Homebrew がなければ公式インストーラーを使って導入し、[dotfiles/Brewfile](dotfiles/Brewfile) のツールをインストールします。既存の `.bashrc` / `.zshrc` / `.bash_profile` には必要な読み込み行だけを追加し、VS Code の設定は既存ファイルを日時付きバックアップに移してからリンクします。リポジトリや既存設定を削除することはありません。新しいターミナルを開くとシェル設定が反映されます。
+curl のワンコマンド方式は、リポジトリがまだなければ `~/side_myworking` にcloneして、ローカルのインストーラーを実行します。そのディレクトリに別のファイルがある場合は上書きせず停止します。インストーラーは Homebrew がなければ公式インストーラーを使って導入し、[dotfiles/Brewfile](dotfiles/Brewfile) のツールをインストールします。既存の `.bashrc` / `.zshrc` / `.bash_profile` には必要な読み込み行だけを追加し、VS Code の設定は既存ファイルを日時付きバックアップに移してからリンクします。新しいターミナルを開くとシェル設定が反映されます。
 
 VS Code の `code` コマンドが使える場合は、設定と [dotfiles/extensions.txt](dotfiles/extensions.txt) の拡張機能も反映します。VS Code を使わない場合、設定・拡張機能の処理はスキップされます。
 

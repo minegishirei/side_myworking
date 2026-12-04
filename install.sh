@@ -2,7 +2,29 @@
 
 set -euo pipefail
 
-DOTFILES_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+SCRIPT_PATH="${BASH_SOURCE[0]:-}"
+if [[ -z "$SCRIPT_PATH" || ! -f "$SCRIPT_PATH" ]]; then
+  REPO_PATH="$HOME/side_myworking"
+
+  if [[ -f "$REPO_PATH/install.sh" && -f "$REPO_PATH/dotfiles/Brewfile" ]]; then
+    exec /bin/bash "$REPO_PATH/install.sh" "$@"
+  fi
+
+  if [[ -e "$REPO_PATH" ]]; then
+    printf '%s exists but is not a usable side_myworking checkout; it was left unchanged.\n' "$REPO_PATH" >&2
+    exit 1
+  fi
+
+  if ! command -v git >/dev/null 2>&1; then
+    printf 'Git is required to download side_myworking; install Git and try again.\n' >&2
+    exit 1
+  fi
+
+  git clone https://github.com/minegishirei/side_myworking.git "$REPO_PATH"
+  exec /bin/bash "$REPO_PATH/install.sh" "$@"
+fi
+
+DOTFILES_DIR="$(cd -- "$(dirname -- "$SCRIPT_PATH")" && pwd -P)"
 
 if [[ "$(uname -s)" != "Darwin" ]]; then
   printf 'This installer is for macOS. Your files have not been changed.\n' >&2
