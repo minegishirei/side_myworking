@@ -58,7 +58,7 @@ fi
 if command -v delta >/dev/null 2>&1; then
   export GIT_PAGER='delta'
 fi
-
+# TODO: Add more git aliases
 alias gs='git status --short --branch'
 alias gd='git diff'
 alias gl='git log --oneline --decorate -12'
