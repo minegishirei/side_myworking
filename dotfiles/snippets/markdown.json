@@ -1,0 +1,7 @@
+{
+  "TODO checkbox": {
+    "prefix": "tt",
+    "body": "[ ] : $0",
+    "description": "Insert a TODO checkbox"
+  }
+}

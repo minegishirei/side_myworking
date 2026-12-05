@@ -55,6 +55,23 @@ foreach ($FileName in @("settings.json", "keybindings.json")) {
     Write-Host "Installed $FileName."
 }
 
+$SnippetSource = Join-Path $DotfilesPath "snippets\markdown.json"
+$SnippetDir = Join-Path $VSCodeUserDir "snippets"
+$SnippetTarget = Join-Path $SnippetDir "markdown.json"
+New-Item -ItemType Directory -Force -Path $SnippetDir | Out-Null
+if (Test-Path $SnippetTarget) {
+    $ExistingSnippet = Get-Item $SnippetTarget -Force
+    if ($ExistingSnippet.LinkType) {
+        throw "$SnippetTarget is a symbolic link. It was left unchanged; handle it manually before installing."
+    }
+
+    $SnippetBackup = "$SnippetTarget.backup.$BackupSuffix"
+    Move-Item -LiteralPath $SnippetTarget -Destination $SnippetBackup
+    Write-Host "Preserved the previous file at $SnippetBackup."
+}
+Copy-Item -LiteralPath $SnippetSource -Destination $SnippetTarget
+Write-Host "Installed Markdown snippets."
+
 Get-Content $ExtensionsPath | ForEach-Object {
     $Extension = $_.Trim()
     if ($Extension -and -not $Extension.StartsWith("#")) {
