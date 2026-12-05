@@ -9,12 +9,7 @@ github.vscode-github-actions
 github.copilot
 github.copilot-chat
 gruntfuggly.todo-tree
-google.geminicodeassist
 hediet.vscode-drawio
-ms-python.debugpy
-ms-python.python
-ms-python.vscode-pylance
-ms-python.vscode-python-envs
 ms-vscode-remote.remote-containers
 ms-vscode.remote-explorer
 ms-vscode.remote-server
