@@ -203,7 +203,6 @@ if command -v code >/dev/null 2>&1; then
   vscode_user_dir="$HOME/Library/Application Support/Code/User"
   run_step "Link VS Code settings" link_vscode_file "$DOTFILES_DIR/dotfiles/settings.json" "$vscode_user_dir/settings.json"
   run_step "Link VS Code keybindings" link_vscode_file "$DOTFILES_DIR/dotfiles/keybindings.json" "$vscode_user_dir/keybindings.json"
-  run_step "Link Markdown snippets" link_vscode_file "$DOTFILES_DIR/dotfiles/snippets/markdown.json" "$vscode_user_dir/snippets/markdown.json"
 
   if [[ -f "$DOTFILES_DIR/dotfiles/extensions.txt" ]]; then
     while IFS= read -r extension || [[ -n "$extension" ]]; do

@@ -14,6 +14,22 @@
       "after": [
         "<Esc>"
       ]
+    },
+    {
+      "before": [
+        "t",
+        "t"
+      ],
+      "after": [
+        "-",
+        " ",
+        "[",
+        " ",
+        "]",
+        " ",
+        ":",
+        " "
+      ]
     }
   ],
   //nnoremap
@@ -24,7 +40,7 @@
     },
     {
       "before": ["f"],
-      "after": ["leader", "leader", "leader", "b", "d", "w"]   
+      "after": ["leader", "leader", "leader", "b", "d", "w"]
     },
     {
       "before" : [
@@ -516,7 +532,6 @@
   "[markdown]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode",
     "editor.formatOnSave": false,
-    "editor.tabCompletion": "onlySnippets",
     "files.trimTrailingWhitespace": false
   },
   "[terraform]": {
