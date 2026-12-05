@@ -62,6 +62,8 @@ fi
 alias gs='git status --short --branch'
 alias gd='git diff'
 alias gl='git log --oneline --decorate -12'
+alias ggit='git add . ; git commit -m test ; git push; git pull;'
+alias gggit='git add . ; git commit -m test ; git push; git pull; git add . ; git commit -m test ; git push;'
 
 if [[ -n "${BASH_VERSION:-}" ]] && command -v starship >/dev/null 2>&1; then
   eval "$(starship init bash)"

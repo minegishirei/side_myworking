@@ -43,4 +43,6 @@ Git が必要です。既存の `~/side_myworking` は削除・更新しませ�
 
 シェル設定では、利用可能な場合に `ls`→`eza`、`cat`→`bat`、`man`→`tldr`、`du`→`dust`、`df`→`duf`、`ps`→`procs`、`top`→`btm` と表示を置き換えます。`git diff` は `delta` 表示になります。Markdown は `md file.md` で `glow` 表示できます。パッケージのインストールに失敗した場合は該当のエイリアスを設定せず、元のコマンドをそのまま使えます。元の実行ファイルを使う場合は `command cat` / `command ps` のように `command` を付けてください。`man` の詳しいマニュアルには `command man` を使えます。
 
+追加の VS Code 拡張機能は、Git履歴、TODO一覧、Markdown診断、インデント/TOML/GitHub Actionsの表示支援です。キーバインドや自動保存・自動整形の設定は変更しません。
+
 自動コミットや Terraform の自動実行は設定していません。コマンドは実行内容を確認してから手動で行ってください。
