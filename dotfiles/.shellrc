@@ -27,7 +27,36 @@ if command -v eza >/dev/null 2>&1; then
 fi
 
 if command -v bat >/dev/null 2>&1; then
+  alias cat='bat --paging=never --style=plain'
   alias ccat='bat --paging=never'
+fi
+
+if command -v tldr >/dev/null 2>&1; then
+  alias man='tldr'
+fi
+
+if command -v dust >/dev/null 2>&1; then
+  alias du='dust'
+fi
+
+if command -v duf >/dev/null 2>&1; then
+  alias df='duf'
+fi
+
+if command -v procs >/dev/null 2>&1; then
+  alias ps='procs'
+fi
+
+if command -v btm >/dev/null 2>&1; then
+  alias top='btm'
+fi
+
+if command -v glow >/dev/null 2>&1; then
+  alias md='glow'
+fi
+
+if command -v delta >/dev/null 2>&1; then
+  export GIT_PAGER='delta'
 fi
 
 alias gs='git status --short --branch'
