@@ -3,7 +3,6 @@ charliermarsh.ruff
 eamodio.gitlens
 editorconfig.editorconfig
 esbenp.prettier-vscode
-github.vscode-github-actions
 github.copilot
 github.copilot-chat
 gruntfuggly.todo-tree
