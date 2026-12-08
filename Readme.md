@@ -1,6 +1,6 @@
 # side_myworking
 
-macOS / Windows 用の個人設定です。シェル設定、VS Code の設定・拡張機能、開発用 CLI ツールをまとめています。
+macOS / Linux / Windows 用の個人設定です。シェル設定、VS Code の設定・拡張機能、開発用 CLI ツールをまとめています。
 
 ## macOS
 
@@ -18,11 +18,23 @@ cd ~/side_myworking
 ./install.sh
 ```
 
-curl のワンコマンド方式は、`~/side_myworking` がなければcloneし、既存のチェックアウトが古い・不完全なら日時付きバックアップに退避してから新しいものをcloneします。ローカルの変更もバックアップ内に残ります。新しいcloneが完了するまでは既存ディレクトリに触れず、失敗時は既存データを保持します。インストーラーは Homebrew がなければ公式インストーラーを使って導入し、[dotfiles/Brewfile](dotfiles/Brewfile) のツールをインストールします。既存の `.bashrc` / `.zshrc` / `.bash_profile` には必要な読み込み行だけを追加し、VS Code の設定は既存ファイルを日時付きバックアップに移してからリンクします。新しいターミナルを開くとシェル設定が反映されます。
+curl のワンコマンド方式は、`~/side_myworking` がなければcloneし、既存のチェックアウトが古い・不完全なら日時付きバックアップに退避してから新しいものをcloneします。ローカルの変更もバックアップ内に残ります。新しいcloneが完了するまでは既存ディレクトリに触れず、失敗時は既存データを保持します。インストーラーは Homebrew がなければ公式インストーラーを使って導入し、[dotfiles/Brewfile](dotfiles/Brewfile) のツールをインストールします。既存の `.bashrc` / `.zshrc` / `.bash_profile` には必要な読み込み行だけを追加します。VS Code の設定・キーバインドは既存内容を日時付きバックアップで保全し、不足項目だけを追記します。新しいターミナルを開くとシェル設定が反映されます。
 
 Homebrew の tap・formula・cask は一件ずつインストールし、失敗しても次の項目に進みます。Terraform は HashiCorp の公式 tap から導入します。Homebrew がtapの信頼を求めた場合は、内容を確認してから `brew trust --formula hashicorp/tap/terraform` を実行し、インストーラーを再実行してください。項目ごとの結果を表示し、失敗があれば最後にまとめて通知します。パッケージに失敗してもシェルとVS Codeの設定・拡張機能は続けて処理します。
 
 VS Code の `code` コマンドが使える場合は、設定と [dotfiles/extensions.txt](dotfiles/extensions.txt) の拡張機能も反映します。VS Code を使わない場合、設定・拡張機能の処理はスキップされます。
+
+## Linux
+
+```sh
+git clone https://github.com/minegishirei/side_myworking.git ~/side_myworking
+cd ~/side_myworking
+./install.sh
+```
+
+Linux は `apt-get`、`dnf`、`pacman`、`apk` のうち利用できるものを使って主要なCLIツールを個別に導入します。導入に失敗した項目は記録して処理を継続します。
+
+VS Code の設定は OS ごとの標準ユーザー設定ディレクトリを検出します。既存の `settings.json` はバックアップし、リポジトリ側のキーのうち存在しないものだけを追記します。既存キーの値は上書きしません。`keybindings.json` は配列内に重複しない項目だけを追加します。
 
 ## Windows
 

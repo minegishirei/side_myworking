@@ -2,7 +2,6 @@
   "chat.agent.enabled": true,
   "explorer.confirmDragAndDrop": true,
   "vim.useSystemClipboard": true,
-  "keyboard.layout": "com.apple.inputmethod.Korean.2SetKorean",
   "vim.leader": "<space>",
   "vim.easymotion": true,
   "vim.insertModeKeyBindings": [
@@ -508,7 +507,6 @@
   "git.autofetch": true,
   "terminal.integrated.scrollback": 10000,
   "workbench.colorTheme": "Default Dark Modern",
-  "todo-tree.ripgrep.ripgrep": "/opt/homebrew/bin/rg",
   "[python]": {
     "editor.defaultFormatter": "charliermarsh.ruff",
     "editor.formatOnSave": false
