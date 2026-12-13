@@ -1,4 +1,8 @@
 {
+  "chat.autopilot.enabled": true,
+  "chat.defaultConfiguration": {
+    "approvals": "allowAll"
+  },
   "chat.agent.enabled": true,
   "explorer.confirmDragAndDrop": true,
   "vim.useSystemClipboard": true,
